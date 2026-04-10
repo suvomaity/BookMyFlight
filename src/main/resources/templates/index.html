@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>FlyInd - Cheap Flights & Deals</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #fff; color: #333; transition: background 0.3s, color 0.3s; }
+
+        /* ===== DARK MODE ===== */
+        body.dark { background: #0f1117; color: #e0e0e0; }
+        body.dark .navbar { background: #1a1d28; border-color: #2a2d38; }
+        body.dark .logo { color: #8da4ef; }
+        body.dark .nav-right a { color: #aaa; }
+        body.dark .hero { background: linear-gradient(160deg, #1a1d28 0%, #252940 60%, #2c3352 100%); }
+        body.dark .hero-title { color: #ccc; }
+        body.dark .search-box { background: #1a1d28; box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+        body.dark .search-field { border-color: #2a2d38; }
+        body.dark .search-field select,
+        body.dark .search-field input { background: #252940; border-color: #3a3d50; color: #e0e0e0; }
+        body.dark .deal-card { background: #1a1d28; box-shadow: 0 2px 12px rgba(0,0,0,0.3); }
+        body.dark .card-city { color: #e0e0e0; }
+        body.dark .card-price { color: #e0e0e0; }
+        body.dark .deals-header h2 { color: #e0e0e0; }
+        body.dark footer { background: #0a0c12; }
+        body.dark .no-result { background: #1a1d28; }
+        body.dark .no-result h3 { color: #e0e0e0; }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            background: white; padding: 0 60px; display: flex; align-items: center;
+            justify-content: space-between; height: 60px; border-bottom: 1px solid #eee;
+            transition: background 0.3s, border-color 0.3s;
+        }
+        .logo { font-size: 22px; font-weight: 800; color: #2b3990; text-decoration: none; transition: color 0.3s; display: flex; align-items: center; gap: 6px; }
+        .logo span { color: #ff6b00; }
+        .logo svg { color: #ff6b00; }
+        .nav-right { display: flex; gap: 18px; align-items: center; }
+        .nav-right a { text-decoration: none; color: #555; font-size: 13px; font-weight: 500; transition: color 0.3s; }
+        .nav-right a:hover { color: #2b3990; }
+        .admin-pill { background: #2b3990; color: white !important; padding: 7px 16px; border-radius: 5px; font-size: 12px !important; }
+        .dark-toggle {
+            background: none; border: 1.5px solid #ddd; border-radius: 20px; padding: 5px 14px;
+            cursor: pointer; font-size: 14px; font-family: 'Inter', sans-serif; color: #555; transition: all 0.3s;
+        }
+        body.dark .dark-toggle { border-color: #555; color: #ccc; }
+
+        /* ===== HERO ===== */
+        .hero {
+            background: linear-gradient(160deg, #eef1fa 0%, #dce3f7 40%, #d4dcf0 100%);
+            padding: 40px 140px 50px; transition: background 0.3s;
+        }
+        .hero-title { font-size: 28px; font-weight: 400; color: #111; margin-bottom: 28px; font-style: italic; transition: color 0.3s; }
+        .hero-title em { color: #36bc3d; font-weight: 700; }
+
+        /* ===== SEARCH BOX (WORKING FORM) ===== */
+        .search-box {
+            background: white; border-radius: 12px; max-width: 960px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow: hidden; transition: all 0.3s;
+        }
+        .search-form { display: flex; align-items: stretch; }
+        .search-field {
+            flex: 1; padding: 16px 18px; border-right: 1px solid #f0f0f0;
+            display: flex; flex-direction: column; justify-content: center;
+            transition: border-color 0.3s;
+        }
+        .search-field:last-child { border-right: none; }
+        .f-label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 6px; font-weight: 600; }
+        .search-field select,
+        .search-field input[type="date"] {
+            border: 1.5px solid #e8e8e8; border-radius: 6px; padding: 10px 12px; font-size: 14px;
+            font-family: 'Inter', sans-serif; font-weight: 600; color: #1a1a2e; outline: none;
+            width: 100%; cursor: pointer; transition: all 0.3s; background: white;
+        }
+        .search-field select:focus,
+        .search-field input[type="date"]:focus { border-color: #2b3990; }
+        .search-field .radio-row { display: flex; gap: 16px; margin-top: 4px; }
+        .search-field .radio-row label {
+            display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 500; cursor: pointer;
+        }
+        .search-field .radio-row input[type="radio"] { accent-color: #2b3990; }
+        .search-btn-wrap { display: flex; align-items: center; padding: 16px 18px; }
+        .search-btn {
+            background: #2b3990; color: white; border: none; padding: 14px 30px; border-radius: 8px;
+            font-size: 15px; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif;
+            white-space: nowrap; transition: background 0.2s;
+        }
+        .search-btn:hover { background: #1e2a6e; }
+
+        /* ===== DEALS SECTION ===== */
+        .deals-section { max-width: 1100px; margin: 40px auto 60px; padding: 0 40px; }
+        .deals-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+        .deals-header h2 { font-size: 20px; font-weight: 700; color: #1a1a2e; transition: color 0.3s; }
+        .special-tag { background: #fff3e0; color: #e65100; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .deals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 22px; }
+
+        .deal-card {
+            background: white; border-radius: 14px; overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+            transition: transform 0.2s, box-shadow 0.2s, background 0.3s;
+        }
+        .deal-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+
+        .card-img-wrap { height: 160px; position: relative; overflow: hidden; background: #ddd; }
+        .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .card-badge {
+            position: absolute; top: 10px; right: 10px;
+            background: rgba(255,255,255,0.92); color: #2b3990;
+            font-size: 10px; font-weight: 700; padding: 4px 10px;
+            border-radius: 12px; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+
+        .card-body { padding: 14px 16px 16px; }
+        .card-city { font-size: 15px; font-weight: 700; color: #1a1a2e; transition: color 0.3s; }
+        .card-city .from { font-weight: 400; color: #888; font-size: 13px; }
+        .card-date { font-size: 12px; color: #888; margin-top: 5px; }
+        .card-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+        .card-price { font-size: 17px; font-weight: 800; color: #1a1a2e; transition: color 0.3s; }
+        .card-price .onwards { font-size: 12px; font-weight: 400; color: #888; }
+        .book-flight-btn {
+            text-decoration: none; color: #ff6b00; font-size: 12px; font-weight: 600;
+            border: 1.5px solid #ff6b00; padding: 6px 16px; border-radius: 5px; transition: all 0.2s;
+        }
+        .book-flight-btn:hover { background: #ff6b00; color: white; }
+        .book-direct-btn {
+            display: inline-block; margin-top: 16px; padding: 12px 28px;
+            background: #2b3990; color: white; border-radius: 8px;
+            text-decoration: none; font-weight: 600; font-size: 14px;
+        }
+        .book-direct-btn:hover { background: #1e2a6e; }
+
+        /* ===== CONNECTING ROUTES ===== */
+        .via-section { margin-top: 30px; }
+        .via-banner {
+            background: #fff8e1; border: 1px solid #ffe082; border-radius: 10px;
+            padding: 16px 22px; margin-bottom: 18px; transition: all 0.3s;
+        }
+        body.dark .via-banner { background: #2a2510; border-color: #5a4a10; }
+        .via-banner h3 { font-size: 15px; font-weight: 700; color: #e65100; margin-bottom: 4px; }
+        body.dark .via-banner h3 { color: #ffb74d; }
+        .via-banner p { font-size: 13px; color: #666; }
+        body.dark .via-banner p { color: #aaa; }
+
+        .via-card {
+            background: white; border-radius: 12px; padding: 18px 22px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.07); margin-bottom: 14px;
+            display: flex; align-items: center; gap: 16px; transition: all 0.3s;
+        }
+        body.dark .via-card { background: #1a1d28; box-shadow: 0 2px 12px rgba(0,0,0,0.3); }
+        .via-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+
+        .via-leg {
+            flex: 1; display: flex; align-items: center; gap: 10px;
+        }
+        .via-city { font-weight: 700; font-size: 15px; }
+        .via-arrow { color: #2b3990; font-size: 16px; font-weight: 700; }
+        body.dark .via-arrow { color: #8da4ef; }
+        .via-stop {
+            background: #e3f2fd; color: #1565c0; font-size: 11px; font-weight: 700;
+            padding: 3px 10px; border-radius: 12px; white-space: nowrap;
+        }
+        body.dark .via-stop { background: #1a2940; color: #64b5f6; }
+        .via-price { font-size: 17px; font-weight: 800; white-space: nowrap; }
+        .via-price .sum { font-size: 11px; font-weight: 400; color: #888; display: block; }
+        .via-book-btn {
+            text-decoration: none; color: #ff6b00; font-size: 12px; font-weight: 600;
+            border: 1.5px solid #ff6b00; padding: 8px 18px; border-radius: 5px;
+            white-space: nowrap; transition: all 0.2s;
+        }
+        .via-book-btn:hover { background: #ff6b00; color: white; }
+
+        /* ===== NO RESULTS ===== */
+        .no-result {
+            text-align: center; padding: 50px 20px; background: #f9f9f9;
+            border-radius: 14px; transition: background 0.3s;
+        }
+        .no-result h3 { font-size: 18px; color: #555; margin-bottom: 6px; transition: color 0.3s; }
+        .no-result p { color: #999; font-size: 14px; }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background: #1a1a2e; color: #888; text-align: center;
+            padding: 22px; font-size: 13px; transition: background 0.3s;
+        }
+        footer span { color: #ff6b00; }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 0 20px; }
+            .hero { padding: 30px 20px 40px; }
+            .search-form { flex-direction: column; }
+            .search-field { border-right: none; border-bottom: 1px solid #f0f0f0; }
+            .deals-section { padding: 0 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="/" class="logo"><img src="/images/plane.png" style="height:67px;vertical-align:middle"/></a>
+    <div class="nav-right">
+        <a href="/">Home</a>
+        <a href="/#deals">Deals</a>
+        <button class="dark-toggle" onclick="toggleDark()">Dark Mode</button>
+        <a href="/admin/deals" class="admin-pill">Admin Panel</a>
+    </div>
+</nav>
+
+<div class="hero">
+    <div class="hero-title">
+        Hi there, plan your journey with ease - <em>Flights!</em>
+    </div>
+
+    <div class="search-box">
+        <form action="/search" method="get" class="search-form">
+            <div class="search-field">
+                <div class="f-label">From</div>
+                <select name="from" required>
+                    <option value="" disabled th:selected="${selectedFrom == null}">Select City</option>
+                    <option th:each="city : ${cities}"
+                            th:value="${city.cityName}"
+                            th:text="${city.cityName + ' (' + city.cityCode + ')'}"
+                            th:selected="${selectedFrom == city.cityName}">
+                    </option>
+                </select>
+            </div>
+            <div class="search-field">
+                <div class="f-label">To</div>
+                <select name="to" required>
+                    <option value="" disabled th:selected="${selectedTo == null}">Select City</option>
+                    <option th:each="city : ${cities}"
+                            th:value="${city.cityName}"
+                            th:text="${city.cityName + ' (' + city.cityCode + ')'}"
+                            th:selected="${selectedTo == city.cityName}">
+                    </option>
+                </select>
+            </div>
+            <div class="search-field">
+                <div class="f-label">Departure</div>
+                <input type="date" name="date" th:value="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}" />
+            </div>
+            <div class="search-field">
+                <div class="f-label">Trip Type</div>
+                <div class="radio-row">
+                    <label><input type="radio" name="trip" value="oneway" checked /> One Way</label>
+                    <label><input type="radio" name="trip" value="round" /> Round Trip</label>
+                </div>
+            </div>
+            <div class="search-btn-wrap">
+                <button type="submit" class="search-btn">Search</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="deals-section" id="deals">
+    <div class="deals-header">
+        <h2 th:text="${searched != null ? 'Search Results' : 'Cheapest Fares For You'}">Cheapest Fares For You</h2>
+        <span class="special-tag" th:text="${searched != null ? (deals.size() + ' found') : 'Special Offers'}">Special Offers</span>
+    </div>
+
+    <div class="deals-grid" th:if="${!deals.isEmpty()}">
+        <div class="deal-card" th:each="deal : ${deals}">
+            <div class="card-img-wrap">
+                <img th:src="${cityImages[deal.toCity]}" th:alt="${deal.toCity}" loading="lazy" />
+                <div class="card-badge" th:text="${deal.tripType}">One Way</div>
+            </div>
+            <div class="card-body">
+                <div class="card-city">
+                    <span th:text="${deal.toCity}">Mumbai</span>
+                    <span class="from" th:text="' from ' + ${deal.fromCity}"> from Delhi</span>
+                </div>
+                <div class="card-date" th:text="'Expires: ' + ${#temporals.format(deal.expiryTime, 'EEE, dd MMM HH:mm')}">Sun, 29 Mar</div>
+                <div class="card-bottom">
+                    <div class="card-price">&#8377;<span th:text="${#numbers.formatInteger(deal.cost, 1, 'COMMA')}">2,499</span> <span class="onwards">onwards</span></div>
+                    <a class="book-flight-btn" th:href="@{'/book/' + ${deal.id}}">Book Flight</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Connecting routes (via) found by DFS when no direct deals exist -->
+    <div class="via-section" th:if="${deals.isEmpty() && connectingRoutes != null && !connectingRoutes.isEmpty()}">
+        <div class="via-banner">
+            <h3>&#9888; No direct deals available for this route</h3>
+            <p>But we found connecting flights via intermediate stops:</p>
+        </div>
+
+        <div th:each="route : ${connectingRoutes}" class="via-card">
+            <div class="via-leg">
+                <!-- Show full route: City1 → via City2 → via City3 → Destination -->
+                <th:block th:each="leg, iter : ${route}">
+                    <span class="via-city" th:if="${iter.first}" th:text="${leg.fromCity}">Kolkata</span>
+                    <span class="via-arrow">&rarr;</span>
+                    <span th:class="${iter.last ? 'via-city' : 'via-stop'}"
+                          th:text="${iter.last ? leg.toCity : 'via ' + leg.toCity}">via Mumbai</span>
+                </th:block>
+            </div>
+            <div class="via-details">
+                <span class="via-stops-count"
+                      th:text="${route.size() == 1 ? '1 stop' : route.size() + ' stops'}">1 stop</span>
+            </div>
+            <div class="via-price">
+                <!-- Total cost = sum of all legs -->
+                <th:block th:with="totalCost=0">
+                    <span class="via-total">Total: &#8377;<th:block th:each="leg : ${route}" th:text="${leg.cost}" th:remove="tag"></th:block></span>
+                </th:block>
+                <!-- Individual leg costs -->
+                <span class="sum">
+                    <th:block th:each="leg, iter : ${route}">
+                        <span th:text="'₹' + ${#numbers.formatInteger(leg.cost, 1, 'COMMA')}">₹2,799</span>
+                        <span th:if="${!iter.last}"> + </span>
+                    </th:block>
+                </span>
+            </div>
+            <div class="via-book-legs">
+                <a class="via-book-btn" th:each="leg, iter : ${route}"
+                   th:href="@{'/book/' + ${leg.id}}"
+                   th:text="'Book Leg ' + ${iter.count} + ' (' + ${leg.fromCity} + ' → ' + ${leg.toCity} + ')'">
+                    Book Leg
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="no-result" th:if="${deals.isEmpty() && (connectingRoutes == null || connectingRoutes.isEmpty())}">
+        <h3 th:text="${searched != null ? 'No ' + tripTypeLabel + ' deals for this route' : 'No deals available right now'}">No deals</h3>
+        <p th:if="${routeExistsOtherType}">
+            This route has deals under a different trip type. Try switching between <strong>One Way</strong> and <strong>Round Trip</strong>.
+        </p>
+        <p th:if="${!routeExistsOtherType}" th:text="${searched != null ? 'No special deals right now — but you can still book at standard fare.' : 'Our team is adding new deals. Check back soon!'}">...</p>
+        <a th:if="${searched != null}"
+           th:href="@{/book/direct(from=${selectedFrom}, to=${selectedTo}, trip=${tripTypeLabel}, date=${selectedDate})}"
+           class="book-direct-btn">
+            &#9992; Book at Standard Fare
+        </a>
+    </div>
+</div>
+
+<footer>&copy; 2026 <span>FlyInd</span> &mdash; All rights reserved.</footer>
+
+<script>
+    function toggleDark() {
+        document.body.classList.toggle('dark');
+        localStorage.setItem('dark', document.body.classList.contains('dark'));
+    }
+    if (localStorage.getItem('dark') === 'true') document.body.classList.add('dark');
+</script>
+</body>
+</html>

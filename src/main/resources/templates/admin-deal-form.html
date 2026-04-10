@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Deal Form</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f4f6fb; transition: background 0.3s, color 0.3s; }
+
+        body.dark { background: #0f1117; color: #e0e0e0; }
+        body.dark .navbar { background: #1a1d28; border-color: #2a2d38; }
+        body.dark .logo { color: #8da4ef; }
+        body.dark .back-link { color: #8da4ef; }
+        body.dark .form-box { background: #1a1d28; box-shadow: 0 1px 10px rgba(0,0,0,0.3); }
+        body.dark .field input { background: #252940; border-color: #3a3d50; color: #e0e0e0; }
+        body.dark .field label { color: #999; }
+
+        .navbar {
+            background: white; padding: 0 60px; display: flex; align-items: center;
+            justify-content: space-between; height: 60px; border-bottom: 1px solid #eee;
+            transition: background 0.3s, border-color 0.3s;
+        }
+        .logo { font-size: 22px; font-weight: 800; color: #2b3990; text-decoration: none; display: flex; align-items: center; gap: 6px; }
+        .logo svg { color: #ff6b00; }
+        .logo span { color: #ff6b00; }
+        .nav-r { display: flex; gap: 16px; align-items: center; }
+        .back-link { color: #2b3990; text-decoration: none; font-size: 13px; font-weight: 500; }
+        .dark-toggle {
+            background: none; border: 1.5px solid #ddd; border-radius: 20px; padding: 5px 14px;
+            cursor: pointer; font-size: 14px; font-family: 'Inter', sans-serif; color: #555;
+        }
+        body.dark .dark-toggle { border-color: #555; color: #ccc; }
+
+        .center { display: flex; justify-content: center; padding: 40px 20px; }
+        .form-box {
+            background: white; border-radius: 10px; width: 100%; max-width: 460px;
+            box-shadow: 0 1px 10px rgba(0,0,0,0.07); overflow: hidden;
+            transition: background 0.3s, box-shadow 0.3s;
+        }
+        .form-header { background: #2b3990; color: white; padding: 18px 24px; font-size: 16px; font-weight: 600; }
+        .form-body { padding: 28px 24px; }
+        .field { margin-bottom: 20px; }
+        .field label {
+            display: block; font-size: 12px; font-weight: 600; color: #555; margin-bottom: 7px;
+            text-transform: uppercase; letter-spacing: 0.3px; transition: color 0.3s;
+        }
+        .field input {
+            width: 100%; padding: 12px 14px; border: 1.5px solid #e0e0e0; border-radius: 8px;
+            font-size: 15px; font-family: 'Inter', sans-serif; outline: none;
+            transition: border-color 0.2s, background 0.3s, color 0.3s;
+        }
+        .field input:focus { border-color: #2b3990; }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .submit-btn {
+            width: 100%; padding: 14px; background: #ff6b00; color: white; border: none; border-radius: 8px;
+            font-size: 15px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; margin-top: 6px;
+        }
+        .submit-btn:hover { background: #e06000; }
+        .cancel-link { display: block; text-align: center; margin-top: 14px; font-size: 13px; color: #888; text-decoration: none; }
+        .cancel-link:hover { color: #2b3990; }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <a href="/" class="logo"><img src="/images/plane.png" style="height:56px;vertical-align:middle"/></a>
+    <div class="nav-r">
+        <button class="dark-toggle" onclick="toggleDark()">Dark Mode</button>
+        <a href="/admin/deals" class="back-link">&#8592; Back to Admin</a>
+    </div>
+</div>
+
+<div class="center">
+    <div class="form-box">
+        <div class="form-header" th:text="${action} + ' Special Deal'">Deal Form</div>
+        <div class="form-body">
+            <form action="/admin/deals/save" method="post">
+                <input type="hidden" name="id" th:value="${deal.id}" />
+                <div class="row">
+                    <div class="field">
+                        <label>From City</label>
+                        <input type="text" name="fromCity" th:value="${deal.fromCity}" placeholder="e.g. New Delhi" required />
+                    </div>
+                    <div class="field">
+                        <label>To City</label>
+                        <input type="text" name="toCity" th:value="${deal.toCity}" placeholder="e.g. Mumbai" required />
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Trip Type</label>
+                    <select name="tripType" style="width:100%;padding:12px 14px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:15px;font-family:'Inter',sans-serif;outline:none;background:white;">
+                        <option value="One Way" th:selected="${deal.tripType == 'One Way'}">One Way</option>
+                        <option value="Round Trip" th:selected="${deal.tripType == 'Round Trip'}">Round Trip</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Price (₹)</label>
+                    <input type="number" name="cost" step="0.01" th:value="${deal.cost}" placeholder="e.g. 2499" required />
+                </div>
+                <div class="field">
+                    <label>Expiry Date &amp; Time</label>
+                    <input type="datetime-local" name="expiryTime"
+                           th:value="${deal.expiryTime != null ? #temporals.format(deal.expiryTime, 'yyyy-MM-dd''T''HH:mm') : ''}" required />
+                </div>
+                <button class="submit-btn" type="submit" th:text="${action} + ' Deal'">Save</button>
+            </form>
+            <a class="cancel-link" href="/admin/deals">Cancel</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleDark() {
+        document.body.classList.toggle('dark');
+        localStorage.setItem('dark', document.body.classList.contains('dark'));
+    }
+    if (localStorage.getItem('dark') === 'true') document.body.classList.add('dark');
+</script>
+</body>
+</html>

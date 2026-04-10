@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>FlyInd - Book Your Flight</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f4f6fb; transition: background 0.3s, color 0.3s; }
+
+        body.dark { background: #0f1117; color: #e0e0e0; }
+        body.dark .navbar { background: #1a1d28; border-color: #2a2d38; }
+        body.dark .logo { color: #8da4ef; }
+        body.dark .back-link { color: #8da4ef; }
+        body.dark .steps-bar { background: #1a1d28; border-color: #2a2d38; }
+        body.dark .form-card { background: #1a1d28; box-shadow: 0 1px 8px rgba(0,0,0,0.3); }
+        body.dark .field input { background: #252940; border-color: #3a3d50; color: #e0e0e0; }
+        body.dark .summary-card { background: #1a1d28; box-shadow: 0 1px 8px rgba(0,0,0,0.3); }
+        body.dark .summary-header { background: #252940; border-color: #3a3d50; color: #8da4ef; }
+        body.dark .rv-city .code { color: #e0e0e0; }
+        body.dark .detail-item .dd { color: #ccc; }
+        body.dark .detail-item { border-color: #2a2d38; }
+
+        .navbar {
+            background: white; padding: 0 60px; display: flex; align-items: center;
+            justify-content: space-between; height: 60px; border-bottom: 1px solid #eee;
+            transition: background 0.3s, border-color 0.3s;
+        }
+        .logo { font-size: 22px; font-weight: 800; color: #2b3990; text-decoration: none; display: flex; align-items: center; gap: 6px; }
+        .logo span { color: #ff6b00; }
+        .logo svg { color: #ff6b00; }
+        .nav-r { display: flex; gap: 16px; align-items: center; }
+        .back-link { color: #2b3990; text-decoration: none; font-size: 13px; font-weight: 500; }
+        .back-link:hover { text-decoration: underline; }
+        .dark-toggle {
+            background: none; border: 1.5px solid #ddd; border-radius: 20px; padding: 5px 14px;
+            cursor: pointer; font-size: 14px; font-family: 'Inter', sans-serif; color: #555;
+        }
+        body.dark .dark-toggle { border-color: #555; color: #ccc; }
+
+        .steps-bar {
+            background: white; border-bottom: 1px solid #eee; padding: 14px 60px;
+            display: flex; gap: 40px; transition: background 0.3s, border-color 0.3s;
+        }
+        .step { font-size: 13px; color: #aaa; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+        .step.active { color: #2b3990; font-weight: 600; }
+        body.dark .step.active { color: #8da4ef; }
+        .step .num {
+            width: 24px; height: 24px; border-radius: 50%; background: #e0e0e0; color: white;
+            display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
+        }
+        .step.active .num { background: #2b3990; }
+        .step.done .num { background: #4caf50; }
+
+        .page {
+            max-width: 950px; margin: 30px auto; padding: 0 20px;
+            display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px;
+        }
+
+        .form-card {
+            background: white; border-radius: 12px; box-shadow: 0 1px 8px rgba(0,0,0,0.06);
+            overflow: hidden; transition: background 0.3s, box-shadow 0.3s;
+        }
+        .form-header { background: #2b3990; color: white; padding: 18px 24px; font-size: 16px; font-weight: 600; }
+        .form-body { padding: 28px 24px; }
+        .error-msg {
+            background: #fef0f0; border-left: 3px solid #e53935; color: #c62828;
+            padding: 10px 16px; font-size: 13px; margin-bottom: 20px; border-radius: 0 6px 6px 0;
+        }
+        .field { margin-bottom: 22px; }
+        .field label {
+            display: block; font-size: 12px; font-weight: 600; color: #555; margin-bottom: 7px;
+            text-transform: uppercase; letter-spacing: 0.3px;
+        }
+        body.dark .field label { color: #999; }
+        .field input {
+            width: 100%; padding: 13px 14px; border: 1.5px solid #e0e0e0; border-radius: 8px;
+            font-size: 15px; font-family: 'Inter', sans-serif; outline: none; transition: border-color 0.2s, background 0.3s;
+        }
+        .field input:focus { border-color: #2b3990; box-shadow: 0 0 0 3px rgba(43,57,144,0.08); }
+        .field input::placeholder { color: #bbb; }
+        .submit-btn {
+            width: 100%; padding: 14px; background: #ff6b00; color: white; border: none; border-radius: 8px;
+            font-size: 15px; font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer;
+        }
+        .submit-btn:hover { background: #e06000; }
+        .note { font-size: 11px; color: #aaa; text-align: center; margin-top: 14px; }
+
+        .summary-card {
+            background: white; border-radius: 12px; box-shadow: 0 1px 8px rgba(0,0,0,0.06);
+            overflow: hidden; height: fit-content; transition: background 0.3s, box-shadow 0.3s;
+        }
+        .summary-header {
+            background: #f0f4ff; padding: 16px 20px; font-size: 14px; font-weight: 700;
+            color: #2b3990; border-bottom: 1px solid #e8ecf5; transition: background 0.3s, border-color 0.3s;
+        }
+        .summary-body { padding: 20px; }
+        .route-visual { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; margin-bottom: 16px; }
+        .rv-city { text-align: center; }
+        .rv-city .code { font-size: 22px; font-weight: 800; color: #1a1a2e; transition: color 0.3s; }
+        .rv-city .name { font-size: 11px; color: #888; margin-top: 2px; }
+        .rv-line { flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 16px; position: relative; }
+        .rv-line::before { content: ''; position: absolute; top: 50%; left: 16px; right: 16px; border-top: 2px dashed #c5cae9; }
+        .rv-line .plane { background: white; padding: 0 8px; position: relative; z-index: 1; font-size: 18px; color: #2b3990; }
+        body.dark .rv-line .plane { background: #1a1d28; }
+        .detail-item { display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #f5f5f5; font-size: 13px; transition: border-color 0.3s; }
+        .detail-item .dt { color: #888; }
+        .detail-item .dd { font-weight: 600; color: #333; transition: color 0.3s; }
+        .total-box {
+            margin-top: 16px; background: #fff8f0; border: 1px solid #ffe0b2; border-radius: 8px;
+            padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .total-box .label { font-size: 13px; color: #888; }
+        .total-box .amount { font-size: 24px; font-weight: 800; color: #ff6b00; }
+        .expiry-strip {
+            margin-top: 14px; background: #fef3e2; border-radius: 6px;
+            padding: 10px 14px; font-size: 12px; color: #e65100; text-align: center;
+        }
+
+        @media (max-width: 750px) {
+            .page { grid-template-columns: 1fr; }
+            .steps-bar { padding: 14px 20px; gap: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <a href="/" class="logo"><img src="/images/plane.png" style="height:56px;vertical-align:middle"/></a>
+    <div class="nav-r">
+        <button class="dark-toggle" onclick="toggleDark()">Dark Mode</button>
+        <a href="/" class="back-link">&#8592; Back to Deals</a>
+    </div>
+</div>
+
+<div class="steps-bar">
+    <div class="step done"><div class="num">&#10003;</div> Select Flight</div>
+    <div class="step active"><div class="num">2</div> Passenger Details</div>
+    <div class="step"><div class="num">3</div> Confirmation</div>
+</div>
+
+<div class="page">
+    <div class="form-card">
+        <div class="form-header">Passenger Information</div>
+        <div class="form-body">
+            <div class="error-msg" th:if="${error}" th:text="${error}"></div>
+            <form th:action="@{'/book/' + ${deal.id}}" method="post">
+                <div class="field">
+                    <label>Full Name</label>
+                    <input type="text" name="customerName" placeholder="e.g. Rahul Sharma" required />
+                </div>
+                <div class="field">
+                    <label>Phone Number</label>
+                    <input type="tel" name="phoneNumber" placeholder="e.g. +91 98765 43210" required />
+                </div>
+                <div class="field">
+                    <label>Travel Date</label>
+                    <input type="date" name="travelDate" th:value="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}" required />
+                </div>
+                <button class="submit-btn" type="submit">Confirm Booking &#10132;</button>
+            </form>
+            <p class="note">&#128274; Your information is safe and won't be shared.</p>
+        </div>
+    </div>
+
+    <div class="summary-card">
+        <div class="summary-header">&#9992; Flight Summary</div>
+        <div class="summary-body">
+            <div class="route-visual">
+                <div class="rv-city">
+                    <div class="code" th:text="${deal.fromCity}">Delhi</div>
+                    <div class="name">Departure</div>
+                </div>
+                <div class="rv-line"><span class="plane">&#9992;</span></div>
+                <div class="rv-city">
+                    <div class="code" th:text="${deal.toCity}">Mumbai</div>
+                    <div class="name">Arrival</div>
+                </div>
+            </div>
+            <div class="detail-item"><span class="dt">Trip</span><span class="dd" th:text="${deal.tripType}">One Way</span></div>
+            <div class="detail-item"><span class="dt">Class</span><span class="dd">Economy</span></div>
+            <div class="detail-item"><span class="dt">Passengers</span><span class="dd">1 Adult</span></div>
+            <div class="total-box">
+                <span class="label">Total Fare</span>
+                <span class="amount">&#8377;<span th:text="${#numbers.formatInteger(deal.cost, 1, 'COMMA')}">299</span></span>
+            </div>
+            <div class="expiry-strip">
+                &#9200; Deal expires <strong th:text="${#temporals.format(deal.expiryTime, 'MMM dd, HH:mm')}">Mar 23</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleDark() {
+        document.body.classList.toggle('dark');
+        localStorage.setItem('dark', document.body.classList.contains('dark'));
+    }
+    if (localStorage.getItem('dark') === 'true') document.body.classList.add('dark');
+</script>
+</body>
+</html>
